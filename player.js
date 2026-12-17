@@ -1,7 +1,6 @@
 (function () {
   'use strict';
 
-  var ROUPAS = ['marfim', 'polo', 'blazer'];
   var REPOUSO = ['escuta', 'parada'];
   var ACOES = ['cabelo', 'anotacoes', 'cafe', 'tela', 'postura'];
   var ESPECIAIS = ['nome', 'despedida', 'sorriso'];
@@ -18,25 +17,7 @@
     if (debug && window.console) console.log.apply(console, ['[clara]'].concat([].slice.call(arguments)));
   }
 
-  function roupaDoDia() {
-    var partes = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit'
-    }).formatToParts(new Date());
-    var p = {};
-    partes.forEach(function (x) { p[x.type] = x.value; });
-    var dias = Math.floor(Date.UTC(+p.year, +p.month - 1, +p.day) / 86400000);
-    return ROUPAS[dias % ROUPAS.length];
-  }
-
-  function escolherRoupa() {
-    var r = (params.get('roupa') || 'marfim').toLowerCase();
-    if (r === 'auto') {
-      try { return roupaDoDia(); } catch (e) { return 'marfim'; }
-    }
-    return ROUPAS.indexOf(r) >= 0 ? r : 'marfim';
-  }
-
-  var roupa = escolherRoupa();
+  var roupa = window.CLARA_ROUPA || 'marfim';
   var base = 'assets/' + roupa + '/';
 
   var palco = document.getElementById('palco');
@@ -194,10 +175,11 @@
     if (ACOES.indexOf(nome) >= 0) {
       ultimaAcao = nome;
       proximaAcaoEm = agora + prep.dur * 1000 + aleatorio(INTERVALO_MIN, INTERVALO_MAX);
-    } else if (REPOUSO.indexOf(nome) >= 0) {
-      ultimoRepouso = nome;
-    } else if (proximaAcaoEm === Infinity) {
-      proximaAcaoEm = agora + prep.dur * 1000 + aleatorio(INTERVALO_MIN, INTERVALO_MAX);
+    } else {
+      if (REPOUSO.indexOf(nome) >= 0) ultimoRepouso = nome;
+      if (proximaAcaoEm === Infinity) {
+        proximaAcaoEm = agora + prep.dur * 1000 + aleatorio(INTERVALO_MIN, INTERVALO_MAX);
+      }
     }
     estado.cena = nome;
     estado.historico.push({ cena: nome, t: agora });
@@ -300,7 +282,7 @@
 
   function iniciar() {
     var cena = (params.get('cena') || '').toLowerCase();
-    var primeira = (cena === 'nome' || cena === 'despedida') ? cena : 'sorriso';
+    var primeira = TODAS.indexOf(cena) >= 0 ? cena : 'sorriso';
     if (ativo) inativo = videos[0] === ativo ? videos[1] : videos[0];
     prepararComAlternativas(inativo, primeira).then(function (prep) {
       if (prep) rodar(prep);

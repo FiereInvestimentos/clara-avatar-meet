@@ -5,18 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Clara</title>
+<link rel="icon" href="data:,">
 <style>
   html, body {
     margin: 0;
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: #000;
   }
+  body { background: transparent; }
   #palco {
     position: fixed;
     inset: 0;
-    background: #000 center / cover no-repeat;
+    background: transparent center / cover no-repeat;
   }
   #palco img, #palco video {
     position: absolute;
@@ -36,6 +37,35 @@
     z-index: 2;
   }
 </style>
+<script>
+  // Escolhe a roupa antes do primeiro paint para o pôster (base.jpg) aparecer já na recarga.
+  (function () {
+    var ROUPAS = ['marfim', 'polo', 'blazer'];
+    // Miniaturas 64x36 de base.jpg, pintadas antes de a imagem inteira chegar.
+    var MINI = {
+      marfim: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAAQABAAD//gAQTGF2YzYyLjI4LjEwMQD/2wBDAAgMDA4MDhAQEBAQEBMSExQUFBMTExMUFBQVFRUZGRkVFRUUFBUVGBgZGRscGxoaGRocHB4eHiQkIiIqKiszMz7/xACDAAADAQEBAQEAAAAAAAAAAAAFBgQHAwIBCAEBAQEBAQAAAAAAAAAAAAAAAwACAQQQAAEDAwIDBAoABwEAAAAAAAECAxEABCESMXGBQVEFIjMTcrHBMmGRgkIUQ9GhJCNiBlIRAAICAQQDAQEAAAAAAAAAAAABAjEDEUESInGBciFR/8AAEQgAJABAAwEiAAIRAAMRAP/aAAwDAQACEQMRAD8ATLxGUVKEYPA0ZvE/BUqU4PA0LFjRY1aqU2xCVZbTtU1yVpcSywCVfmVCIV1SJ7MSaeGCE29uobpt0nmBWdsvKW+peoghcn/YrMmqeqLElJ/ow2Vs682svApU2YUAJ7Mx2ZGaJ3Fsp1KnNyAJhGkQMdMV2ZcNvctjWpz9gqTEbJA24AKwaanYRbOer76zDtrrsdyrg1puJbfd7hX8OAQJ6U62n/Ol9lC1v6dQnSlO3OaHtq/uQO0j2Volo5otWjHT3mkSvX+hvbwfni9Pl86kB8JjsNfb1WW+BqZslfhG6sDnXJWajQcQbp1hr0aVFCW0SR8ugqJFk6XkrCDkeMRImZEj2GnXu+LVDTRwMJBPWP50dS0hWSkTJ5c96xLsxIdNgIxauG6Q8QdAa0gbFMgyoD6Zoa63d2yVB5anWzMEnwzvg7yOw08pkHShKdMGTMGeEZnjiuF1a/s2jzAyrTqT66RI+u3OqC4+zmR87EtFw6hxKtKp/H5wOleVd/d6Mr0wpNujqprb7o7aSXnXkA6VrSoREE4oevvW8U16Jdw7pJyknEDI/rTIFhO9Pl8DUgODwNVXn8PnUg2PCsSsSNBi2dX/AIE6iUyrBMjatQZcV6NHzFZTb7sff7K1BnykcKKND5L9IL26iV0m3j7ql3yStUAuAAEgCJpvtvjpIuvMv/Wd99UqXksdy+WISp3k0PJKiknPIUQNDf8AzXsR4T//2Q==',
+      polo: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAAQABAAD//gAQTGF2YzYyLjI4LjEwMQD/2wBDAAgMDA4MDhAQEBAQEBMSExQUFBMTExMUFBQVFRUZGRkVFRUUFBUVGBgZGRscGxoaGRocHB4eHiQkIiIqKiszMz7/xAB/AAADAQEBAQEAAAAAAAAAAAAEBQYHAwEIAgEAAwEAAAAAAAAAAAAAAAAAAwECABAAAgECBAUCBQMFAQAAAAAAAQIDEQAEITEScQVBUbGBIhMyQsEUNKEkBhWRciNiEQACAQQCAgMBAAAAAAAAAAAAAQIDMRFBEjJyISKBcVH/wAARCAAkAEADASIAAhEAAxEA/9oADAMBAAIRAxEAPwCMxiZpYoTI8DbnGL8liquR4GwsLGwZFhWaOCitnGuljYkusiwwAlvrLClG6qK9sqm7iAhcPh2Gq4dT6gXncMzPOz7iCHqf/Rc1N6eUaklJ+yhwWGlmjczAq0ZowAr2zp2zGds8RhmlVpNSAK0TaKDLplfaGQ4fExje0n5BZaU0UDTgA2RuqlomGk/1+9zD5ZzodVcGsbIuPl8hf5cgQK9LtcJ/TpnhR3n27hXaq6etbXxt/JA7keL0TCSbMLEadPubIlfP9BvX4fPWOy+GOPmxB8hp2N/vHvnHwPmxA/sbgfFqVy42CJeYfCSGMyU/5pkNf209bAgZZ8VSOldoLjUHOvrTvcezlmq3X7aX0QtEwdGKsNCLJKHLZMJcHbZqP9yw+H5gDISUSHaSmfwyQdAOuYJpfkGNMyuBOZ0A0Ptp2yOd5ygiZWLs4ckUooIINakksDXSlk4Rwk20HJvb/nS3GnxzhsU5837Rp6YmVJFba1fpr1oOl+Nz7mkL7SGXDp1MWnFqd7i5pJkUlXcEUpQm1j81xjRfBeeXaTmpORAzH73KExxjjnHwPmxVPtPA2TjtY+B82KvyngbiVwsbAHMEUQwsAKknOmelpAcrfcx/Tw8T4tANLJR6irdvpHZDnd1yuKP8TEPsXdR/dQbtO9wia3oPK/0WI4P4vVuq8kOh2l4sStXWptcTuKk5+gpbE9bWj6bpAGf/2Q==',
+      blazer: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAAQABAAD//gAQTGF2YzYyLjI4LjEwMQD/2wBDAAgMDA4MDhAQEBAQEBMSExQUFBMTExMUFBQVFRUZGRkVFRUUFBUVGBgZGRscGxoaGRocHB4eHiQkIiIqKiszMz7/xACCAAADAQEBAQEAAAAAAAAAAAAFBAYHAwIACAEBAQEBAAAAAAAAAAAAAAAAAgMAARAAAQIEAwUFBgcBAQAAAAAAAQIDABEEITESQXEFUYGxBmETMjNCwbJDkRQ0InOhgnIkYjURAAICAgMAAwEAAAAAAAAAAAEAAjERAxJBIXFRMiL/wAARCAAkAEADASIAAhEAAxEA/9oADAMBAAIRAxEAPwCMrEXRCoRY7DBmsT5IVSmx2GIlrGlxqlUptiSVXbThC1SVpcSywCVe2VCUlapE+FpmLhghNPTqGKadJ5gRnbLylvqXmIIXM/8ARWZmNPIdqAkfWhoqZ15tZeBSpsyUAJ8Ly4XF4J1FMp1KnMSAJyRlEhbS0dmXDT1LYzqc+4KkylgkDDYAqxiqdkimc/r74MP6znp7tHAjHbFt7vcK/LYECekWtJ2dL7KFrfy5hPKlOHOcD21f6QOJHSNEpHMlK0Zae8xQC8/bM9fD+eq63h84VT5TI6R6r13b2GFULsdkcla409Xt5eC2wgqPpIsBex4wrRg1j5LSCQAM+oJnMW7ricSLzmdzkE8k2jROyKQt2pSQDJLaridgSD1hzjkZTrPEpCqrRu6tacdbWUFggASCk4iYBw04YQvTV/3CVgPLdSBPK5+Ui9jr1hXtPNytabbTMhmyUi91KOA7hErSzbdKTMTTK9u/3R2EAI5DtkuUvXSUVLyHEqyqn7PfIaR8rfu9GF5SFJp0alrD+UuMRTzjqEkpWoESlJRga5vSsU14S33cpN0k2IFx+8cCSmK4+lsMKoNjshmu+VsMKowOyBK2saYxWP1jQ+ya1JqXpH5R+JMZ4rH6xf8AZX8S9+kfiTFjRZCwr7+cUveKyTglIEuEjABgnx+Y6Qa31/6DmxPSAlP6/MdIcfyEysp1U8ZmBxOYpJvyEoInWBo9mAHF/9k='
+    };
+    var r = (new URLSearchParams(location.search).get('roupa') || 'marfim').toLowerCase();
+    if (r === 'auto') {
+      try {
+        var p = {};
+        new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' })
+          .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+        r = ROUPAS[Math.floor(Date.UTC(+p.year, +p.month - 1, +p.day) / 86400000) % 3];
+      } catch (e) { r = 'marfim'; }
+    }
+    if (ROUPAS.indexOf(r) < 0) r = 'marfim';
+    window.CLARA_ROUPA = r;
+    var url = 'assets/' + r + '/base.jpg';
+    var link = document.createElement('link');
+    link.rel = 'preload'; link.as = 'image'; link.href = url;
+    document.head.appendChild(link);
+    document.documentElement.style.background =
+      'url("' + url + '") center / cover no-repeat, url("' + MINI[r] + '") center / cover no-repeat, #000';
+  })();
+</script>
 </head>
 <body>
 <div id="palco">
