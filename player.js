@@ -19,11 +19,13 @@
 
   var roupa = window.CLARA_ROUPA || 'marfim';
   var base = 'assets/' + roupa + '/';
+  // Muda quando os arquivos de assets/ são substituídos, para não usar cache antigo.
+  var versao = '?v=' + (window.CLARA_VERSAO || '2');
 
   var palco = document.getElementById('palco');
   var poster = document.getElementById('poster');
-  poster.src = base + 'base.jpg';
-  palco.style.backgroundImage = 'url("' + base + 'base.jpg")';
+  poster.src = base + 'base.jpg' + versao;
+  palco.style.backgroundImage = 'url("' + base + 'base.jpg' + versao + '")';
 
   var videos = [document.getElementById('v0'), document.getElementById('v1')];
   videos.forEach(function (v) {
@@ -110,7 +112,7 @@
       v.addEventListener('seeked', pronto);
       v.addEventListener('error', aoErro);
       try { v.pause(); } catch (e) {}
-      v.src = base + nome + '.mp4';
+      v.src = base + nome + '.mp4' + versao;
       v.load();
     });
   }

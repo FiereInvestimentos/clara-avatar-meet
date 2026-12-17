@@ -25,3 +25,7 @@ Sem `?ouvir=1` a página não abre conexão nenhuma; use `?cena=despedida` para 
 - Não dispara de novo em menos de 2 min.
 
 Teste local do detector: `node teste/fala.test.js`.
+
+## Versão dos arquivos
+
+As URLs de `base.jpg`, dos vídeos e dos scripts levam `?v=<versão>` (`window.CLARA_VERSAO` em `index.html`, e `?v=` nas tags `<script>`). Ao substituir arquivos em `assets/`, aumente a versão nos dois lugares para o navegador do bot não usar cache antigo. `base.jpg`/`base.png` são o primeiro quadro de `sorriso.mp4`, para o pôster bater com o vídeo.
