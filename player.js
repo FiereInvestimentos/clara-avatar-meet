@@ -305,5 +305,60 @@
 
   window.clara = { cena: pedir, estado: estado };
 
+  // Transcrição ao vivo do bot da Recall: toca a despedida quando a reunião está acabando.
+  var URL_TRANSCRICAO = 'wss://meeting-data.bot.recall.ai/api/v1/transcript';
+  var RECONEXAO_MS = 10000;
+  var abertaEm = Date.now();
+  // Só para teste: ?debug=1&aberta=200 finge que a página abriu há 200 s.
+  if (debug && +params.get('aberta') > 0) abertaEm -= +params.get('aberta') * 1000;
+  var Fala = window.ClaraFala;
+  var detector = Fala ? Fala.criarDetector(abertaEm) : null;
+  estado.falas = [];
+
+  function ouvir(texto, parcial) {
+    if (!detector) return null;
+    var r = detector(texto, Date.now(), !!parcial);
+    if (debug || r.despedida) {
+      estado.falas.push({ texto: String(texto), parcial: !!parcial, despedida: r.despedida, motivo: r.motivo, t: Date.now() });
+      if (estado.falas.length > 30) estado.falas.shift();
+    }
+    if (r.despedida) {
+      log('despedida pela fala', JSON.stringify(texto), r.motivo);
+      pedir('despedida');
+    }
+    return r;
+  }
+
+  function conectarTranscricao() {
+    if (!detector || typeof WebSocket !== 'function') return;
+    var ws;
+    var agendado = false;
+    function reconectar() {
+      if (agendado) return;
+      agendado = true;
+      setTimeout(conectarTranscricao, RECONEXAO_MS);
+    }
+    try {
+      ws = new WebSocket(URL_TRANSCRICAO);
+    } catch (e) {
+      reconectar();
+      return;
+    }
+    ws.onopen = function () { log('transcrição conectada'); };
+    ws.onmessage = function (ev) {
+      try {
+        var m = Fala.lerMensagem(ev.data);
+        if (m) ouvir(m.texto, m.parcial);
+      } catch (e) { log('mensagem ignorada', e); }
+    };
+    ws.onerror = function () {};
+    ws.onclose = function () { reconectar(); };
+  }
+
+  if (debug) {
+    window.clara.ouvir = function (texto, parcial) { return ouvir(texto, parcial); };
+  }
+
   iniciar();
+  conectarTranscricao();
 })();
