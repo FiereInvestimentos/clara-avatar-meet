@@ -360,5 +360,6 @@
   }
 
   iniciar();
-  conectarTranscricao();
+  // Desligado por padrão: a transcrição da Recall em português chega com minutos de atraso.
+  if (params.get('ouvir') === '1') conectarTranscricao();
 })();
